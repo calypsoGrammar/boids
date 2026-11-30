@@ -48,7 +48,7 @@ test('the deploy requires every CI job to have passed', () => {
 test('CI checks the committed dist/ and only reads the repository', () => {
   assert.deepEqual(block(ci, 'permissions:'), ['  contents: read']);
   assert.doesNotMatch(code(ci), /pages|deploy|id-token|: write/);
-  assert.deepEqual(block(ci, 'on:'), ['  pull_request:', '  push:', '    branches: [main]', '  workflow_dispatch:']);
+  assert.deepEqual(block(ci, 'on:'), ['  pull_request:', '  workflow_dispatch:']);
   assert.match(ci, /run: git diff --exit-code -- dist/);
   assert.match(ci, /run: test -z "\$\(git status --porcelain --ignored -- dist\)"/);
 });
