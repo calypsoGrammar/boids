@@ -18,6 +18,8 @@ agent:
   max_concurrent_agents: 1
 archon:
   verify:
+    # Spiderweb checks each pushed commit (its docs/change-process.md); Archon waits for it.
+    await_status: spiderweb
     setup:
       - npm ci --no-audit --no-fund
     # The same checks as the pull request CI (.github/workflows/ci.yml),
@@ -27,7 +29,6 @@ archon:
       - npm run lint
       - npm run build
       - npm test
-      - spiderweb refresh . --log-level warn > /dev/null && spiderweb verify . --stage merge
   preview:
     # How to run the app: screenshots of the reviewed commit for Archon's
     # evidence (archon-v3 docs/workflow-reference.md, Preview evidence), and a
