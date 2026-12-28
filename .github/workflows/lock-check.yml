@@ -1,0 +1,21 @@
+name: Lockfile check
+on:
+  push:
+    branches: [maintenance/boids-lock-check-27]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm audit fix --package-lock-only --ignore-scripts --no-fund --lockfile-version=2
+      - if: always()
+        run: git diff --unified=2 -- package-lock.json
+      - run: npm audit --audit-level=high
