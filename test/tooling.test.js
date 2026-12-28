@@ -68,3 +68,17 @@ test('the build uses the browser floor Tailwind 4 needs', () => {
   assert.equal(pkg.devDependencies.autoprefixer, undefined);
   assert.match(css, /tailwindcss v4\./);
 });
+
+test('Spiderweb reports ESLint at merge and npm audit at release (CAL-2567)', () => {
+  // Spiderweb's eslint adapter reads the flat config's JSON report; Archon
+  // waits for that status rather than running ESLint a second time.
+  const verify = JSON.parse(read('.spiderweb/verify.json'));
+  assert.deepEqual(verify.tools, [
+    { id: 'npm-audit', format: 'npm-audit', command: ['npm', 'audit', '--json', '--omit=dev'], stages: ['release'] },
+    { id: 'eslint', format: 'eslint', command: ['npx', 'eslint', '.', '--format', 'json'], stages: ['merge'] },
+  ]);
+  assert.equal(pkg.scripts.lint, 'eslint .');
+  const workflow = read('WORKFLOW.md');
+  assert.match(workflow, /^ {4}await_status: spiderweb$/m);
+  assert.equal(workflow.match(/^ {6}- npm run lint$/gm).length, 1);
+});
