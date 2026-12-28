@@ -18,6 +18,20 @@
       "stages": [
         "release"
       ]
+    },
+    {
+      "id": "eslint",
+      "format": "eslint",
+      "command": [
+        "npx",
+        "eslint",
+        ".",
+        "--format",
+        "json"
+      ],
+      "stages": [
+        "merge"
+      ]
     }
   ]
 }

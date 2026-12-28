@@ -87,6 +87,14 @@ Checks:
   back until the dependency is updated. That is deliberate.
 - The project has no TypeScript, so there is no type-check step. ESLint is
   the static check.
+- Spiderweb checks each pushed commit (`WORKFLOW.md` `await_status:
+  spiderweb`). `.spiderweb/verify.json` runs `npx eslint . --format json`
+  through its `eslint` adapter at the `merge` stage, with the same flat config
+  as `npm run lint`, and `npm audit --json --omit=dev` at `release`.
+  `test/tooling.test.js` checks both entries. On CAL-2567 the command exited 0
+  with no findings on a clean tree after `npm ci`, and 1 with a `no-undef`
+  error in its JSON report for a temporary `src/javascripts/lint-probe.js`
+  that used an undefined variable; the probe was then deleted.
 
 `test/release.test.js` checks that the deploy runs only by hand, publishes
 the committed `dist/` and requires every CI job, and that `ci.yml` never
