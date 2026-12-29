@@ -5,7 +5,7 @@
 // purpose; the defect ID matches the inventory in the audit document.
 // CAL-1285 (BOIDS-V1-04) fixed D1-D4 and D9; their tests now pin the fixed
 // behaviour (docs/audit/BOIDS-V1-04.md), and CAL-1287 (BOIDS-V1-06) fixed D8
-// and D12 (docs/audit/BOIDS-V1-06.md).
+// and D12 (docs/audit/BOIDS-V1-06.md). CAL-1403 fixed D6 and D7.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPage } from './harness.js';
@@ -259,24 +259,68 @@ test('D5: variance gives agents their own numeric coefficients', () => {
   }
 });
 
-test('KNOWN DEFECT D6: the nearby overlay shows half the real vision range', () => {
+test('D6: the nearby and close overlays are the squares the neighbour search uses', () => {
   const page = loadPage();
   page.load();
   page.setCheckbox('flockNearby', true);
+  page.setCheckbox('flockClose', true);
+  page.calls.length = 0;
   page.click('nextButton');
-  const agent = page.flock.agents[0];
-  // GetNearbyAgents accepts |dx| < vision, so the real square is 2 * vision wide.
-  const square = page.calls.find(([name, , , w]) => name === 'rect' && w === agent.vision);
-  assert.ok(square, 'overlay square is vision (120) wide, not 240');
+  const { flock } = page;
+  // The first rect is the boundary box, then a nearby and a close square per agent.
+  const squares = page.calls.filter(([name]) => name === 'rect').slice(1).map(([, ...args]) => args);
+  assert.equal(squares.length, flock.agents.length * 2);
+  const inside = ([x, y, w, h], other) => other.x > x && other.x < x + w && other.y > y && other.y < y + h;
+  flock.agents.forEach((agent, i) => {
+    const [nearby, close] = [squares[2 * i], squares[2 * i + 1]];
+    assert.deepEqual(nearby, [agent.x - agent.vision, agent.y - agent.vision, 2 * agent.vision, 2 * agent.vision]);
+    assert.deepEqual(close, [agent.x - agent.closeVision, agent.y - agent.closeVision, 2 * agent.closeVision, 2 * agent.closeVision]);
+    // A search from where the agent is drawn finds exactly the agents inside its squares.
+    flock.GetNearbyAgents(agent, flock.agents.length);
+    const others = flock.agents.filter((other) => other !== agent);
+    assert.deepEqual(agent.nearby, others.filter((other) => inside(nearby, other)).map((other) => other.index));
+    assert.deepEqual(agent.close, others.filter((other) => inside(close, other)).map((other) => other.index));
+  });
 });
 
-test('KNOWN DEFECT D7: toggling an overlay or shape while paused does not redraw', () => {
+test('D7: changing an overlay or the shape while paused redraws at once', () => {
   const page = loadPage();
   page.load();
+  const agents = page.flock.agents.map(({ x, y, vx, vy }) => [x, y, vx, vy]);
+  const redraw = (change) => {
+    page.calls.length = 0;
+    change();
+    assert.equal(page.calls.filter(([name]) => name === 'clearRect').length, 1, 'drawn once');
+    return page.calls;
+  };
+  assert.equal(redraw(() => page.setCheckbox('flockNearby', true)).filter(([name]) => name === 'rect').length, 51);
+  assert.equal(redraw(() => page.setCheckbox('flockClose', true)).filter(([name]) => name === 'rect').length, 101);
+  assert.equal(redraw(() => page.setCheckbox('flockNearby', false)).filter(([name]) => name === 'rect').length, 51);
+  assert.equal(redraw(() => page.setCheckbox('flockClose', false)).filter(([name]) => name === 'rect').length, 1);
+  // The fake DOM does not group radios, so each click sets both.
+  page.elements.flockSizeShapeCircle.checked = false;
+  const line = redraw(() => page.click('flockSizeShapeLine'));
+  assert.equal(line.filter(([name]) => name === 'arc').length, 0);
+  assert.equal(page.flock.shape, 'line');
+  page.elements.flockSizeShapeCircle.checked = true;
+  assert.equal(redraw(() => page.click('flockSizeShapeCircle')).filter(([name]) => name === 'arc').length, 50);
+  assert.deepEqual(page.flock.agents.map(({ x, y, vx, vy }) => [x, y, vx, vy]), agents, 'no agent moved');
+  assert.equal(page.timers.size, 0, 'still paused');
+});
+
+test('D7: changing an overlay while playing leaves drawing to the next frame', () => {
+  const page = loadPage();
+  page.load();
+  page.click('IS_PAUSED');
+  page.tick();
   page.calls.length = 0;
   page.setCheckbox('flockNearby', true);
   page.click('flockSizeShapeLine');
   assert.equal(page.calls.length, 0);
+  page.tick();
+  assert.equal(page.calls.filter(([name]) => name === 'clearRect').length, 1);
+  assert.equal(page.calls.filter(([name]) => name === 'rect').length, 51);
+  assert.equal(page.timers.size, 1, 'still playing');
 });
 
 test('D8: keyboard shortcuts keep the play/pause button in sync', () => {

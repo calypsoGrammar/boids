@@ -271,3 +271,19 @@ it was. Later fixes, for the defects whose comments CAL-1410 refreshed:
     `flockRangeSeperationFactor`, `flockInputSeperationFactor`). The UI doesn't
     show those ids, and `src/javascripts/main.js`, `test/ui.test.js` and
     `test/baseline.test.js` depend on them, so they were left as they are.
+
+### Status update, 2026-12-29 (CAL-1403)
+
+- **D6** is fixed. `DrawFlock` draws each green and red square centred on its
+  agent, reaching `vision` (`closeVision`) out on each axis, which is the
+  same area `GetNearbyAgents` and `GetNearbyAgentsGrid` search
+  (`|dx| < vision` and `|dy| < vision`). At the defaults, the nearby square
+  is 240 px wide and the close square 80 px. The counts, colours and the
+  neighbour search are unchanged. In wrap mode, squares and searches still
+  stop at the box edges; CAL-1684 covers the seams.
+- **D7** is fixed. While paused, Shape, Show Nearby and Show Close redraw the
+  flock at once, without a tick. While playing, they leave the drawing to
+  the next frame as before.
+- The tests are "D6: the nearby and close overlays are the squares the
+  neighbour search uses" and the two "D7: …" tests in
+  `test/baseline.test.js`, which replace the `KNOWN DEFECT` tests.
