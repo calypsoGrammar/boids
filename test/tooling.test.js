@@ -67,6 +67,12 @@ test('the build uses the browser floor Tailwind 4 needs', () => {
   assert.equal(pkg.devDependencies.tailwindcss.startsWith('^4'), true);
   assert.equal(pkg.devDependencies.autoprefixer, undefined);
   assert.match(css, /tailwindcss v4\./);
+  // Vite's default target (Chrome 111, Safari 16.4, Firefox 114) writes media
+  // queries in range syntax. A build.target override for older browsers, like
+  // the Vite 4 one removed in CAL-1644, turns them back into min-width.
+  assert.doesNotMatch(read('vite.config.js'), /^[^/]*\btarget\s*:/m);
+  assert.match(css, /@media \(width>=640px\)/);
+  assert.doesNotMatch(css, /@media[^{]*min-width/);
 });
 
 test('Spiderweb reports ESLint at merge and npm audit at release (CAL-2567)', () => {

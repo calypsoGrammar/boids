@@ -163,14 +163,24 @@ The owner chose to migrate to Tailwind 4 (CAL-1411, option B), reversing §4.
 **Tooling**
 
 - `tailwindcss` is `^4.3.3`, run through `@tailwindcss/vite`. `autoprefixer`,
-  `postcss`, `postcss.config.cjs` and `tailwind.config.cjs` are gone.
+  `postcss.config.cjs` and `tailwind.config.cjs` are gone. `postcss` is no
+  longer a direct dependency, but Vite still installs it as its own dependency
+  (`vite` → `postcss@^8.5.x` in `package-lock.json`).
 - The config is in `src/stylesheets/style.css`: `@import "tailwindcss"
   source(none)`, `@source "../../index.html"` (the same single scanned file) and
   a `@theme` block with the `f1` font and the `mod_*` colours (same values).
-- The browser floor rises to Chrome 111, Safari 16.4 and Firefox 128. The
-  `build.target` override that kept the Vite 4 targets is removed, so Vite's
-  default applies and media queries use range syntax (`(width>=640px)`).
+- The browser floor rises to Chrome 111, Safari 16.4 and Firefox 128, which is
+  Tailwind 4's own minimum. The `build.target` override that kept the Vite 4
+  targets is removed, so Vite's default, `'baseline-widely-available'` (Chrome
+  111, Safari 16.4, Firefox 114), applies and media queries use range syntax
+  (`(width>=640px)`). Vite's Firefox 114 is lower than Tailwind's 128, so
+  Tailwind sets the Firefox floor. `test/tooling.test.js` checks the range
+  syntax, so restoring a `build.target` override fails it.
 - The moderate `tailwindcss` / `postcss-selector-parser` advisory is gone.
+- Current audit (CAL-1696, 2026-12-29): `npm run audit:high`, which includes
+  dev dependencies, reports **0 vulnerabilities** of any severity across 202
+  packages. The historical counts and the accepted moderate advisory in §2 are
+  from before the Tailwind 4 migration.
 
 **Visual changes for this page** (the previous built CSS compared with the new
 one, then checked against `index.html` and `style.css`):

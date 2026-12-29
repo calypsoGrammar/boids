@@ -15,8 +15,4 @@ export default [
     files: ['test/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
-  {
-    files: ['*.config.cjs'],
-    languageOptions: { sourceType: 'commonjs', globals: globals.node },
-  },
 ]
