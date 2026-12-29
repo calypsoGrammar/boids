@@ -1,6 +1,6 @@
 // Loads src/javascripts/main.js headlessly against a minimal fake DOM so the
-// simulation can be stepped in Node without a browser. The page's Alpine
-// import is stripped; main.js does not use any Alpine directives.
+// simulation can be stepped in Node without a browser. main.js has no imports,
+// so it runs unchanged as a classic script.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -108,8 +108,7 @@ export function loadPage({ width = 1280, height = 720, devicePixelRatio = 1, see
     cancelAnimationFrame: (id) => timers.delete(id),
   });
 
-  const script = source.replace(/^import Alpine.*$/m, '').replace(/^window\.Alpine.*$/m, '').replace(/^Alpine\.start\(\).*$/m, '');
-  vm.runInContext(script, context);
+  vm.runInContext(source, context);
 
   const fire = (key) => (listeners[key] ?? []).forEach((fn) => fn());
   const page = {

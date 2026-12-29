@@ -11,7 +11,7 @@ the benchmark checksums are unchanged by it.
 | Seam | Where | Use |
 | --- | --- | --- |
 | `flock.random` | `Flock` constructor in `src/javascripts/main.js` | Every random draw in `Start()` (species colours, spawn positions and velocities, signs, variance, species pick) goes through it. It defaults to `Math.random`, so the page is as spontaneous as before. Tests set a seeded (`seeded(n)`) or scripted (`scripted([...])`) source. The draws happen in the same order as before. |
-| `scene({ settings, agents, random })` | `test/fixtures.js` | Builds a `Flock` from the real `main.js` with fixed settings (`DEFAULTS`, the index.html defaults read as the numbers they show, so 0.5 / 2.5 speeds) and a fixed agent list, with fixed species colours (`SPECIES`). It bypasses `Main()`, so D1 does not apply. |
+| `scene({ settings, agents, random })` | `test/fixtures.js` | Builds a `Flock` from the real `main.js` with fixed settings (`DEFAULTS`, the index.html defaults read as the numbers they show, so 0.5 / 2.5 speeds) and a fixed agent list, with fixed species colours (`SPECIES`). It bypasses `Main()`, so D1 does not apply (and since CAL-1285 fixed D1, `Main()` reads the same 0.5 / 2.5). |
 | `GetNearbyAgents`, `Adjust`, `DetectEdgeCollisions`, `MovePosition`, `Update` | `main.js`, unchanged | Called directly on a scene to isolate neighbour geometry, the three rules, the edges and the speed clamp. |
 
 `scene()` compiles `main.js` in Node's own realm with the DOM globals passed
@@ -74,6 +74,12 @@ bias 50, turn 0.4).
 | 50 (wrap), 50 (turn, box 150) and 200 (10 species, bias 100) agents, seeds 1–5: finite, on the canvas, speed within limits every frame | **fails, D2 + D3** | `TARGET D2/D3` × 3 |
 | Six-agent, two-species scene replays a recorded 200-frame trajectory | holds | regression trajectory |
 
+(Status as written for CAL-1284. CAL-1285 fixed D1–D3 and D9 and CAL-1286
+fixed D5, so every **fails** row above now holds; the `KNOWN DEFECT` and
+`TARGET` tests became plain `Dn:` tests that pin the fix. Separation is
+now the vector push of `BOIDS-V1-04.md`, not per-axis. Note added
+2026-12-29, CAL-1410.)
+
 Measured with the intended settings before writing the flock-wide targets:
 seeded 50-agent flocks lose agents to NaN on the first frame (seeds 1 and 3),
 and D2 pushes speeds as high as 367 and as low as 0.003. The regression
@@ -132,6 +138,34 @@ machine, so compare runs on the same one.
 
 A fix for D2/D3 will change the checksums and the lost counts. Record the new
 values in the same change.
+
+### Current results, 2026-12-29 (CAL-1410)
+
+The table above is the pre-fix reference and is kept as recorded. CAL-1285
+fixed D2 and D3 (`BOIDS-V1-04.md` §4) and CAL-1286 made variance work, which
+changed the checksums again (`BOIDS-V1-05.md` §5). Later work (BOIDS-V1-06,
+CAL-1482, CAL-1485) kept them. Rerun on `main` at `30af9a5`:
+
+- Command: `npm run bench`, three runs back to back (all scenarios, default
+  frame counts).
+- Environment: Node 26.11.1, npm 11.20.0, Linux 6.8.0 x86-64, 2 vCPU
+  (CPU model name "DO-Regular"), the Archon runner.
+
+| Scenario | Agents | Frames | ms/frame | ms/tick | ms/draw | Lost | Checksum |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `default-50` | 50 | 2000 | 0.16–0.20 | 0.09–0.11 | 0.07–0.10 | 0 | `017ff43fba91e341` |
+| `dense-200` | 200 | 500 | 0.85–1.03 | 0.55–0.64 | 0.31–0.39 | 0 | `9537debfa71504a7` |
+| `species-200` | 200 | 500 | 0.79–0.86 | 0.53–0.60 | 0.25–0.29 | 0 | `798e74b84679c41a` |
+| `turn-box-200` | 200 | 500 | 2.07–2.14 | 1.81–1.86 | 0.26–0.28 | 0 | `9d2fb8f3a59a4df0` |
+| `overlays-200` | 200 | 300 | 1.67–1.97 | 1.13–1.40 | 0.54–0.60 | 0 | `48f7dac4ab91f969` |
+| `stress-1000` | 1000 | 100 | 19.7–22.8 | 18.4–21.3 | 1.30–1.54 | 0 | `b55fa070c79b6e78` |
+
+No scenario loses an agent (D3), and the speed-limit invariants of §3 hold
+in `test/physics.test.js` (D2). The checksums equal those in `BOIDS-V1-05.md`
+§5 and `CAL-1482.md`, and the three runs agreed exactly. `test/bench.test.js`
+now runs every scenario at full length and checks these checksums and the
+zero losses, so a change that moves the simulation must update this table.
+Timings are from a shared runner and only comparable within one session.
 
 ## 6. CI and Archon verify
 

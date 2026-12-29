@@ -230,7 +230,7 @@ Each defect is reproduced by the named test in `test/baseline.test.js`.
 | D7 | Low | Changing Shape or the overlays while paused doesn't redraw until the next frame. | Pause, then toggle Show Nearby. | `ChangeShape`, `UpdateSlider` |
 | D8 | Low | The `i` and `p` keys start and stop the interval without updating Play/Pause. Pressing Play while running then pauses. | Press `i`, then click Play. | `document.onkeydown` |
 | D9 | Medium | A Box inset of half the canvas or more makes an inverted box. In wrap mode every agent is teleported off-canvas each frame (and lined up for D3). | Window 375 px wide, Box-X 500. | `DetectEdgeCollisions`; slider max 500 is fixed |
-| D10 | Low | Agents outside the canvas skip neighbour detection and keep stale neighbour lists. (Fixed in CAL-1485; wrap-around search remains open.) Neighbour search doesn't wrap across edges in wrap mode. | Code reading. | `GetNearbyAgents` |
+| D10 | Low | Agents outside the canvas skip neighbour detection and keep stale neighbour lists. Neighbour search doesn't wrap across edges in wrap mode. | Code reading. | `GetNearbyAgents` |
 | D11 | Low | Species colours are random 0–254 RGB values. Two species can look nearly the same, or nearly invisible on the `rgb(250,250,250)` background. | Species 10 → Generate a few times. | `Start` |
 | D12 | Low | The simulation runs on `setInterval(8)` rather than `requestAnimationFrame`, so its speed depends on timer throttling (background tabs, slow devices) and it draws more often than the screen refreshes. | Code reading. | `Iterate` |
 | D13 | Low | Markup: duplicate `id="playPauseButton"`; the body class `font-mod_dark` and `text-md` aren't real Tailwind classes, so the text colour is the browser default; an inline `onchange="UpdateSlider(…)"` on Seperation refers to a module-scoped function (harmless only because `main.js` replaces the handler); icons have no `alt` and buttons no accessible labels; "Seperation" is misspelled in the UI. | View the source. | `index.html` |
@@ -239,3 +239,17 @@ Each defect is reproduced by the named test in `test/baseline.test.js`.
 Resizing loses no agents: the canvas and bounds follow the viewport, and
 agents outside the new bounds wrap or steer back in. A resize that shrinks the
 canvas below the box inset hits D9.
+
+### Status update, 2026-12-29 (CAL-1410)
+
+The inventory above is the finding as audited on 2026-10-25 and is kept as
+it was. Later fixes, for the defects whose comments CAL-1410 refreshed:
+
+- **D1, D2, D3** were fixed in CAL-1285 (`BOIDS-V1-04.md`). Seeded benchmark
+  results after the fix are in `BOIDS-V1-03.md` §5.
+- **D10** is half fixed. Since CAL-1485, every agent, on the canvas or off it,
+  gets a fresh neighbour search each tick (`GetNearbyAgents` and
+  `GetNearbyAgentsGrid` both refill the lists), so no list goes stale; the
+  test is "agents outside the canvas refresh their neighbour lists" in
+  `test/physics.test.js`. Neighbour search still doesn't wrap across edges in
+  wrap mode; CAL-1684 covers that.

@@ -33,8 +33,9 @@ export function scripted(values)
 // random palette in Start().
 export const SPECIES = [[200, 30, 30], [30, 30, 200], [30, 160, 30], [150, 100, 0]];
 
-// The defaults in index.html read as the numbers they show. This is the
-// intended configuration: Main() truncates the speeds to 0 and 2 (D1).
+// The defaults in index.html read as the numbers they show, the same values
+// Main() reads since CAL-1285 fixed D1 (it used to truncate the speeds to 0
+// and 2).
 export const DEFAULTS = {
   flockSize: 50,
   minSpeed: 0.5,
