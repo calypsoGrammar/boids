@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { loadPage } from './harness.js';
 
 const root = new URL('..', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -22,6 +23,14 @@ test('the page uses no Alpine.js, so it is not installed or bundled', () => {
   assert.doesNotMatch(main, /alpine/i);
   assert.equal(pkg.dependencies?.alpinejs ?? pkg.devDependencies?.alpinejs, undefined);
   assert.doesNotMatch(asset('js'), /Alpine|x-data/);
+});
+
+test('main.js has no imports or exports, so the test harness runs it unchanged', () => {
+  // test/harness.js and test/fixtures.js evaluate the source as a classic script.
+  assert.doesNotMatch(main, /^\s*(import|export)\b/m);
+  const page = loadPage();
+  page.load();
+  assert.equal(page.flock.agents.length, 50);
 });
 
 test('every package is build-time only', () => {

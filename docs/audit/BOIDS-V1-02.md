@@ -76,6 +76,10 @@ The harness comment in `test/harness.js` ("The page's Alpine import is
 stripped") is now stale. That file belongs to CAL-1282, so it was left alone.
 Its strip regexes now just match nothing.
 
+(Update 2026-12-29, CAL-1410: the comment and the strip regexes are gone. The
+harness runs `main.js` unchanged, and `test/tooling.test.js` checks that it
+has no imports or exports and loads.)
+
 ## 4. Breaking changes reviewed
 
 **Vite 4 → 8**

@@ -3,15 +3,12 @@
 // fixed agents (test/fixtures.js) or a seeded Flock.random, so each run
 // replays exactly.
 //
-// Three kinds of test:
-// - Plain tests check behaviour that is correct today and must survive the
-//   fixes.
-// - "KNOWN DEFECT Dn" tests assert the current, wrong behaviour of defect Dn
-//   from docs/audit/BOIDS-V1-01.md. The fix has to change them on purpose.
-// - "TARGET Dn" tests are marked todo. They state the intended behaviour and
-//   fail until Dn is fixed (BOIDS-V1-04 / V1-05). node --test reports them
-//   as todo and they don't fail the run. A fix removes the todo option.
-//   CAL-1286 (BOIDS-V1-05) fixed the last one, D5.
+// CAL-1284 wrote "KNOWN DEFECT Dn" tests (today's wrong behaviour) and
+// todo "TARGET Dn" tests (the intended one) for the defects in
+// docs/audit/BOIDS-V1-01.md. CAL-1285 and CAL-1286 (BOIDS-V1-05) fixed every
+// defect they covered, so none is left here: a "Dn:" name now marks a test
+// that pins the fix of Dn. Open defects keep their KNOWN DEFECT tests in
+// test/baseline.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

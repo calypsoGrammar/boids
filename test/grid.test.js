@@ -105,8 +105,8 @@ for(const wrap of [true, false])
     const allPairs = make(false);
     for(let tick = 0; tick < 40; tick++)
     {
-      // Shrunk so many agents are off the canvas and keep their stale lists,
-      // then widened again.
+      // Shrunk so many agents are off the canvas, then widened again. Off-canvas
+      // agents get a fresh search like the rest (CAL-1485, D10).
       if(tick === 10) for(const f of [withGrid, allPairs]) { f.width = 300; f.height = 200; }
       if(tick === 25) for(const f of [withGrid, allPairs]) { f.width = 900; f.height = 600; }
       withGrid.Step();

@@ -51,7 +51,8 @@ export function runScenario(name, frames = SCENARIOS[name].frames)
     msPerTick: stepMs / frames,
     msPerDraw: drawMs / frames,
     cpuPerSecond: (125 * stepMs + 60 * drawMs) / frames / 1000,
-    // Agents lost to NaN (D3) by the end; they still cost time every frame.
+    // Agents lost to NaN by the end; they still cost time every frame. D3 lost
+    // some before CAL-1285; every scenario now ends with 0.
     lost: flock.agents.filter((a) => !finite(a)).length,
     checksum: createHash('sha256').update(state).digest('hex').slice(0, 16),
   };
