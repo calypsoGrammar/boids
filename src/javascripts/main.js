@@ -745,11 +745,14 @@ DrawFlock(style)
       c.fill();
     }
 
+    // The overlays are the squares GetNearbyAgents searches: an agent counts
+    // when it is less than vision (closeVision) away on each axis, so each
+    // square is centred on the agent and twice that wide.
     if(this.nearbyBool)
     {
       c.strokeStyle = "green";
       c.beginPath();
-      c.rect(this.agents[i].x - (this.agents[i].vision / 2), this.agents[i].y - (this.agents[i].vision / 2), this.agents[i].vision, this.agents[i].vision);
+      c.rect(this.agents[i].x - this.agents[i].vision, this.agents[i].y - this.agents[i].vision, this.agents[i].vision * 2, this.agents[i].vision * 2);
       c.stroke();
   
       c.fillStyle = "green";
@@ -760,7 +763,7 @@ DrawFlock(style)
     {
       c.strokeStyle = "red";
       c.beginPath();
-      c.rect(this.agents[i].x - (this.agents[i].closeVision / 2), this.agents[i].y - (this.agents[i].closeVision / 2), this.agents[i].closeVision, this.agents[i].closeVision);
+      c.rect(this.agents[i].x - this.agents[i].closeVision, this.agents[i].y - this.agents[i].closeVision, this.agents[i].closeVision * 2, this.agents[i].closeVision * 2);
       c.stroke();
   
       c.fillStyle = "red";
@@ -919,9 +922,9 @@ flockSizeRange.onchange = function(){ UpdateSlider(1,
 };
 
 const flockSizeShapeLine = document.getElementById("flockSizeShapeLine");
-flockSizeShapeLine.onclick = function(){ ChangeShape() };
+flockSizeShapeLine.onclick = function(){ ChangeShape(); RedrawPaused(); };
 const flockSizeShapeCircle = document.getElementById("flockSizeShapeCircle");
-flockSizeShapeCircle.onclick = function(){ ChangeShape() };
+flockSizeShapeCircle.onclick = function(){ ChangeShape(); RedrawPaused(); };
 
 const flockInputMinSpeed = document.getElementById("flockInputMinSpeed");
 const flockRangeMinSpeed = document.getElementById("flockRangeMinSpeed");
@@ -1153,6 +1156,13 @@ function StepOnce()
   flock.DrawFlock(flock.shape);
 }
 
+// Draws the flock again while paused, so a change to how it is drawn shows at
+// once. While playing, the next frame draws it.
+function RedrawPaused()
+{
+  if(flock !== null && !loop.running) flock.DrawFlock(flock.shape);
+}
+
 // Shows Pause while playing and Play while paused. The two are separate
 // buttons, so when the focused one is hidden the focus moves to the other.
 function ShowPlaying(playing)
@@ -1282,6 +1292,7 @@ function UpdateSlider(index, value, text)
   if(index === 13) flock.wrap = value; // wrap
   if(index === 14) flock.nearbyBool = value; // show nearby flock
   if(index === 15) flock.closeBool = value; // show close flock
+  if(index === 14 || index === 15) RedrawPaused();
 }
 
 // Shows the Generate notice while the flock size, species or variance
