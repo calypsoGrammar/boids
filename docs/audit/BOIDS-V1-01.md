@@ -253,3 +253,21 @@ it was. Later fixes, for the defects whose comments CAL-1410 refreshed:
   test is "agents outside the canvas refresh their neighbour lists" in
   `test/physics.test.js`. Neighbour search still doesn't wrap across edges in
   wrap mode; CAL-1684 covers that.
+
+### Status update, 2026-12-29 (CAL-1486)
+
+- **D13** is fixed. CAL-1289 (`BOIDS-V1-08.md`, commit `e0d854e`) rewrote the
+  markup, and the current `index.html` has every part of the finding fixed:
+  - Play and Pause are two buttons with their own ids, `IS_PAUSED` and
+    `IS_PLAYING`. No `id="playPauseButton"` is left, and no id appears twice.
+  - The body uses `text-base text-mod_dark`, so the text colour comes from the
+    theme.
+  - The inline `onchange` is gone. `main.js` binds every slider handler.
+  - Each icon `<img>` has `alt=""` because the button names it. Each icon
+    button has an `aria-label` (Play, Pause, Step one tick, Settings, Close
+    settings), and its visible tooltip is `aria-hidden`.
+  - The label the user sees reads "Separation". "Seperation" is still in the
+    element ids (`flockRangeSeperation`, `flockInputSeperation`,
+    `flockRangeSeperationFactor`, `flockInputSeperationFactor`). The UI doesn't
+    show those ids, and `src/javascripts/main.js`, `test/ui.test.js` and
+    `test/baseline.test.js` depend on them, so they were left as they are.
